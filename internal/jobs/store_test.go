@@ -1,4 +1,3 @@
-
 package jobs
 
 import (
@@ -42,7 +41,6 @@ func TestStoreGetMissingJob(t *testing.T) {
 		t.Error("expected job not to exist")
 	}
 }
-
 
 func TestStoreConcurrentAccess(t *testing.T) {
 	store := NewStore()
