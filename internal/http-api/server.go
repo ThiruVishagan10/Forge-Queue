@@ -6,17 +6,30 @@ import (
 	"net/http"
 
 	"github.com/thiruvishagan10/forgequeue/internal/jobs"
+	"github.com/thiruvishagan10/forgequeue/internal/queue"
 )
 
 type Server struct {
 	mux   *http.ServeMux
 	store *jobs.Store
+	queue *queue.Queue
 }
 
 func NewServer() *Server {
+	return NewServerWithDependencies(
+		jobs.NewStore(),
+		queue.New(),
+	)
+}
+
+func NewServerWithDependencies(
+	store *jobs.Store,
+	q *queue.Queue,
+) *Server {
 	s := &Server{
 		mux:   http.NewServeMux(),
-		store: jobs.NewStore(),
+		store: store,
+		queue: q,
 	}
 
 	s.registerRoutes()
@@ -83,6 +96,7 @@ func (s *Server) createJobHandler(
 	}
 
 	s.store.Save(job)
+	s.queue.Enqueue(job)
 
 	writeJSON(w, http.StatusAccepted, job)
 }
