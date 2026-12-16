@@ -16,10 +16,20 @@ type Server struct {
 }
 
 func NewServer() *Server {
+	return NewServerWithDependencies(
+		jobs.NewStore(),
+		queue.New(),
+	)
+}
+
+func NewServerWithDependencies(
+	store *jobs.Store,
+	q *queue.Queue,
+) *Server {
 	s := &Server{
 		mux:   http.NewServeMux(),
-		store: jobs.NewStore(),
-		queue: queue.New(),
+		store: store,
+		queue: q,
 	}
 
 	s.registerRoutes()

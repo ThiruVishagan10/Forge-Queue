@@ -1,10 +1,12 @@
-
 package queue
 
 import (
+	"context"
 	"fmt"
 	"sync"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/thiruvishagan10/forgequeue/internal/jobs"
 )
@@ -139,4 +141,42 @@ func TestQueueCompaction(t *testing.T) {
 	if !ok || job.ID != "job-150" {
 		t.Fatalf("expected job-150, got %s", job.ID)
 	}
+}
+
+func TestWaitDequeueCancellation(t *testing.T) {
+	q := New()
+
+	ctx, cancel := context.WithTimeout(
+		context.Background(),
+		50*time.Millisecond,
+	)
+	defer cancel()
+
+	_, err := q.WaitDequeue(ctx)
+
+	if err != context.DeadlineExceeded {
+		t.Fatalf("unexpected error: %v", err)
+	}
+}
+
+func TestWaitDequeueWakeup(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		q := New()
+		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+		defer cancel()
+
+		go func() {
+			// Wait until the dequeue blocks on the empty queue.
+			synctest.Wait()
+			q.Enqueue(jobs.Job{ID: "A"})
+		}()
+
+		job, err := q.WaitDequeue(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if job.ID != "A" {
+			t.Fatalf("expected job A, got %q", job.ID)
+		}
+	})
 }
