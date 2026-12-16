@@ -1,0 +1,12 @@
+# Go binaries and test outputs
+/bin/
+/api
+*.exe
+*.test
+/coverage.out
+/coverage.html
+
+# Local configuration and installer output
+.env
+.env.local
+/InstallationLog.txt
