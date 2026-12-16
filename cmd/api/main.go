@@ -4,7 +4,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/thiruvishagan10/forguequeue/internal/http-api"
+	"github.com/thiruvishagan10/forgequeue/internal/http-api"
 )
 
 func main() {

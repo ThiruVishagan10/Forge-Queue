@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/thiruvishagan10/forguequeue/internal/jobs"
+	"github.com/thiruvishagan10/forgequeue/internal/jobs"
 )
 
 type Server struct {
@@ -27,6 +27,7 @@ func NewServer() *Server {
 func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("GET /health", s.healthHandler)
 	s.mux.HandleFunc("POST /jobs", s.createJobHandler)
+	s.mux.HandleFunc("GET /jobs/{id}", s.getJobHandler)
 }
 
 func (s *Server) healthHandler(
@@ -38,7 +39,7 @@ func (s *Server) healthHandler(
 
 	response := map[string]string{
 		"status":  "healthy",
-		"service": "ForgueQueue",
+		"service": "ForgeQueue",
 	}
 
 	json.NewEncoder(w).Encode(response)
@@ -95,6 +96,25 @@ func writeJSON(
 	w.WriteHeader(status)
 
 	json.NewEncoder(w).Encode(data)
+}
+
+func (s *Server) getJobHandler(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+	id := r.PathValue("id")
+
+	job, exists := s.store.Get(id)
+
+	if !exists {
+
+		writeJSON(w, http.StatusNotFound, map[string]string{
+			"error": "Job not found",
+		})
+		return
+	}
+
+	writeJSON(w, http.StatusOK, job)
 }
 
 func (s *Server) Handler() http.Handler {
